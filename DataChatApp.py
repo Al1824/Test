@@ -51,12 +51,11 @@ if env_api_key:
     client = genai.Client(api_key=env_api_key)
    
 
-models = ["models/gemini-1.5-pro-latest",
-          "models/gemini-1.5-flash",
+models = [
           "models/gemini-2.0-flash",
           "models/gemini-2.0-pro-exp",
-          "models/gemini-2.5-flash",
-          "models/gemini-2.0-pro-exp"
+          "models/gemini-2.5-flash"
+
           ]
 
 
@@ -79,15 +78,17 @@ st.set_page_config(
 with st.sidebar:
     st.header("Configuration 🔧")
     #Add this for a dynamic key, otherwise comment out
-    #api_key = st.text_input(
-    #    "Enter your Gemini API Key",
-    #    type="password",
-    #    help="Get your API key from https://aistudio.google.com/apikey"
-    #)
+    api_key = st.text_input(
+       "Enter your Gemini API Key",
+       type="password",
+       help="Get your API key from https://aistudio.google.com/apikey"
+    )
     
-    #if api_key:
-    #    st.session_state.gemini_api_key = api_key
-    #    st.success("API key configured!")
+    if api_key:
+        st.session_state.gemini_api_key = api_key
+       
+        client = genai.Client(api_key=api_key)
+        st.success("API key configured!")
 
     # Model selection
     if st.session_state.gemini_api_key:
@@ -153,8 +154,16 @@ with st.sidebar:
         st.rerun()
 
 
-    if st.button("📋 View Saved Chats"):
-        st.switch_page("pages/1_Saved_Chats.py")
+    # if st.button("📋 View Saved Chats"):
+    #     st.switch_page("pages/1_Saved_Chats.py")
+
+    if st.download_button(
+        "⬇️ Download Chat History",
+        data=json.dumps(st.session_state.saved_chats, indent=2),
+        file_name="chat_history.json",
+        mime="application/json"
+    ):
+        st.success("Chat history downloaded!")
 
 # Main chat interface
 st.header("Data Chat Assistant 💬")
